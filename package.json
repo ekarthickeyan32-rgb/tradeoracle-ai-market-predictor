@@ -1,0 +1,20 @@
+{
+  "name": "tradeoracle-ai-share-market",
+  "version": "2.1.0",
+  "description": "TradeOracle AI - Live Share Market Predictor & NSE/BSE Real-Time Data Server",
+  "main": "live_server.js",
+  "scripts": {
+    "start": "node live_server.js"
+  },
+  "keywords": [
+    "stock-market",
+    "nse",
+    "bse",
+    "etf",
+    "gold",
+    "prediction",
+    "live-feed"
+  ],
+  "author": "Antigravity",
+  "license": "MIT"
+}

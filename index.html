@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>TradeOracle AI - Share Market Predictor & Portfolio P&L</title>
+  <meta name="description" content="AI-Powered Share Market Pattern Recognition, Future Trajectory Forecaster and Portfolio Profit/Loss Tracker">
+  <meta name="theme-color" content="#070a10">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-layout">
+    
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-logo">
+          <img src="logo.png" style="width: 100%; height: 100%; border-radius: 8px; object-fit: cover;" alt="TradeOracle AI Logo">
+        </div>
+        <div>
+          <h1 class="brand-name">TradeOracle AI</h1>
+          <p class="brand-tagline">Market Predictor & Portfolio</p>
+        </div>
+      </div>
+      <div class="market-status-bar">
+        <div class="market-status-pill" id="marketStatusPill">
+          <span class="live-pulse" id="marketStatusPulse"></span>
+          <span class="status-label" id="marketStatusText">NSE/BSE LIVE</span>
+        </div>
+        <button id="toggleLiveTickBtn" class="btn-live-toggle active" title="Toggle automatic real-time market ticks">
+          <span class="live-icon">⚡</span>
+          <span id="liveToggleText">LIVE TICK: ON</span>
+        </button>
+        <span class="live-time" id="marketLiveTime">11:28 AM IST</span>
+      </div>
+    </header>
+
+    <!-- Top Primary View Switcher Tabs (Predictor vs Screener vs Portfolio) -->
+    <nav class="main-tabs-nav">
+      <button class="main-tab-btn active" data-view="view-predictor">
+        <span class="tab-icon">🔮</span>
+        <span>Predictor</span>
+      </button>
+      <button class="main-tab-btn" data-view="view-screener">
+        <span class="tab-icon">⚡</span>
+        <span>AI Screener & FII/DII</span>
+      </button>
+      <button class="main-tab-btn" data-view="view-portfolio">
+        <span class="tab-icon">💼</span>
+        <span>Portfolio & P&L</span>
+      </button>
+    </nav>
+
+    <!-- Real-time Scrolling Ticker Ribbon -->
+    <div class="ticker-ribbon" id="tickerRibbon">
+      <div class="ticker-track" id="tickerTrack"></div>
+    </div>
+
+    <!-- VIEW 1: MARKET PREDICTOR VIEW -->
+    <main class="main-content view-page active" id="view-predictor">
+      
+      <!-- Instant Search & Autocomplete Input -->
+      <section class="search-section">
+        <div class="autocomplete-wrapper">
+          <div class="search-input-box">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="searchInput" class="search-input" placeholder="Type stock name (e.g. Type 'TA' for Tata Motors, TCS, Tata Steel)..." autocomplete="off">
+            <button id="clearSearchBtn" class="clear-btn" style="display: none;">✕</button>
+          </div>
+          <!-- Dynamic Autocomplete Results Dropdown -->
+          <div id="autocompleteDropdown" class="autocomplete-dropdown hidden"></div>
+        </div>
+
+        <!-- Quick Trending Pills -->
+        <div class="quick-pills-bar">
+          <span class="pills-label">TRENDING:</span>
+          <div class="pills-scroll">
+            <button class="pill" data-symbol="TATAMOTORS">TATA MOTORS</button>
+            <button class="pill active" data-symbol="TATAGOLD">TATA GOLD</button>
+            <button class="pill" data-symbol="TITAN">TITAN (GOLD)</button>
+            <button class="pill" data-symbol="GOLDBEES">GOLD BEES</button>
+            <button class="pill" data-symbol="TCS">TCS</button>
+            <button class="pill" data-symbol="TATASTEEL">TATA STEEL</button>
+            <button class="pill" data-symbol="TATAPOWER">TATA POWER</button>
+            <button class="pill" data-symbol="RELIANCE">RELIANCE</button>
+            <button class="pill" data-symbol="NIFTY50">NIFTY 50</button>
+            <button class="pill" data-symbol="HDFCBANK">HDFC BANK</button>
+            <button class="pill" data-symbol="NVDA">NVIDIA</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Active Stock Banner & Forecast Hero Card -->
+      <section class="forecast-hero" id="forecastHero">
+        <div class="hero-top">
+          <div class="stock-info">
+            <!-- Top Row: Tags + Prominent AI Signal Badge -->
+            <div class="symbol-and-signal-bar">
+              <div class="symbol-row">
+                <span class="stock-tag" id="displaySymbol">TATAGOLD</span>
+                <span class="group-tag" id="displayGroup">Tata Group</span>
+                <span class="sector-tag" id="displaySector">Gold ETF</span>
+              </div>
+              <div class="signal-badge-wrap">
+                <div class="signal-badge bullish" id="signalBadge">STRONG BUY</div>
+                <span class="horizon-tag">Outlook: Next 1-3 Sessions</span>
+              </div>
+            </div>
+
+            <!-- Middle Row: Full Stock Name (Never Truncated) -->
+            <h2 class="stock-title" id="displayName">Tata Gold Exchange Traded Fund</h2>
+
+            <!-- Bottom Row: Real-time Price + Action Controls (Mobile Responsive) -->
+            <div class="price-and-actions-row">
+              <div class="price-wrap">
+                <span class="current-price" id="displayPrice">₹12.22</span>
+                <span class="price-change positive" id="displayChange">+0.32 (+2.69%)</span>
+              </div>
+              <div class="price-action-pills">
+                <button class="btn-price-action btn-auto-sync active" id="btnAutoSyncInterval" title="Click to toggle sync interval (5s / 10s / Pause)">
+                  <span class="sync-dot"></span>
+                  <span id="syncCountdownText">Auto-Sync: 5s</span>
+                </button>
+                <button class="btn-price-action" id="btnRefreshPrice" title="Refresh Live Market Quote Now">
+                  <span class="spin-icon">🔄</span> Sync
+                </button>
+                <button class="btn-price-action" id="btnEditPrice" title="Set exact real-time live price">
+                  ✏️ Set LTP
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Future Movement Prediction Grid -->
+        <div class="prediction-grid">
+          <div class="pred-card">
+            <span class="pred-label">Projected Next Move</span>
+            <div class="pred-val text-green" id="predDirection">BULLISH ↗</div>
+            <span class="pred-sub" id="predConfidence">71% Model Confidence</span>
+          </div>
+          <div class="pred-card">
+            <span class="pred-label">Tomorrow's Target (T1)</span>
+            <div class="pred-val text-green" id="predTarget1">₹12.33</div>
+            <span class="pred-sub text-green" id="predTargetPct">+1.73% Tomorrow Target</span>
+          </div>
+          <div class="pred-card">
+            <span class="pred-label">Extended Target (T2)</span>
+            <div class="pred-val text-cyan" id="predTarget2">₹12.45</div>
+            <span class="pred-sub text-cyan">+2.72% Wave Target</span>
+          </div>
+          <div class="pred-card">
+            <span class="pred-label">Stop-Loss (Invalidation)</span>
+            <div class="pred-val text-red" id="predStopLoss">₹11.94</div>
+            <span class="pred-sub text-red">-1.50% Safety Stop</span>
+          </div>
+        </div>
+
+        <!-- AI Probability Gauge -->
+        <div class="prob-container">
+          <div class="prob-labels">
+            <span class="prob-bull" id="probBullLabel">Bullish Probability: 71%</span>
+            <span class="prob-bear" id="probBearLabel">Bearish Probability: 29%</span>
+          </div>
+          <div class="prob-bar">
+            <div class="prob-fill-bull" id="probFillBull" style="width: 71%;"></div>
+            <div class="prob-fill-bear" id="probFillBear" style="width: 29%;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5-Day Forward Trajectory & Fibonacci Retracement Card (from NSE-Neuron & nse-trading-skills) -->
+      <section class="card five-day-card" id="fiveDayCard">
+        <div class="card-header">
+          <div>
+            <span class="badge-algo">Deep Learning Projected (T+1 to T+5)</span>
+            <h3 class="card-title" style="margin-top: 4px;">5-Day Forward Trajectory Corridor</h3>
+            <p class="card-subtitle">Sequential price range based on Stacked-LSTM sequential modeling</p>
+          </div>
+          <span class="badge-accuracy" id="trajectoryTrendBadge">5-Day Bullish Path ↗</span>
+        </div>
+
+        <!-- 5-Day Sequential Corridor Grid -->
+        <div class="five-day-grid" id="fiveDayGrid">
+          <!-- Dynamically populated 5 day cards -->
+        </div>
+
+        <!-- Fibonacci Golden Pocket & SMC Levels -->
+        <div class="fib-container">
+          <div class="fib-header">
+            <span class="fib-title">📐 Key Fibonacci & Order Block Target Levels</span>
+            <span class="fib-subtitle">Calculated from recent 15-day swing range (0.618 Golden Pocket)</span>
+          </div>
+          <div class="fib-levels-grid" id="fibLevelsGrid">
+            <!-- Dynamically populated Fibonacci levels -->
+          </div>
+        </div>
+      </section>
+
+      <!-- AI Prediction Accuracy & 70% Benchmark Verification Card -->
+      <section class="card accuracy-card" id="accuracyCard">
+        <div class="card-header">
+          <div class="accuracy-header-left">
+            <div class="accuracy-badge-pill" id="accBenchmarkPill">
+              <span class="pulse-dot"></span>
+              <span id="accBenchmarkText">70%+ BENCHMARK PASSED</span>
+            </div>
+            <h3 class="card-title">Prediction Accuracy & Target Hit Verifier</h3>
+            <p class="card-subtitle">Realized outcomes of the last 100 historical AI prediction calls for this stock</p>
+          </div>
+          <div class="accuracy-score-box">
+            <span class="acc-score-number text-green" id="accScorePct">78.0%</span>
+            <span class="acc-score-label">ACCURACY RATE</span>
+          </div>
+        </div>
+
+        <!-- Accuracy Progress Meter vs 70% Threshold Marker -->
+        <div class="acc-meter-container">
+          <div class="acc-meter-labels">
+            <span>0%</span>
+            <span class="threshold-label">70% Required Benchmark Line</span>
+            <span>100%</span>
+          </div>
+          <div class="acc-progress-track">
+            <div class="acc-progress-fill" id="accProgressFill" style="width: 78%;"></div>
+            <div class="acc-threshold-line" title="70% Passing Threshold">
+              <span class="threshold-tag">70% Pass</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4-Column Accuracy Summary Grid -->
+        <div class="acc-stats-grid">
+          <div class="acc-stat-col">
+            <span class="stat-col-label">EVALUATED CALLS</span>
+            <span class="stat-col-val" id="accTotalCalls">100</span>
+          </div>
+          <div class="acc-stat-col">
+            <span class="stat-col-label">CORRECT HITS ✅</span>
+            <span class="stat-col-val text-green" id="accHits">78 (Target Hit)</span>
+          </div>
+          <div class="acc-stat-col">
+            <span class="stat-col-label">MISSED CALLS ❌</span>
+            <span class="stat-col-val text-red" id="accMisses">22 (Stop / Missed)</span>
+          </div>
+          <div class="acc-stat-col">
+            <span class="stat-col-label">MODEL VERDICT</span>
+            <span class="stat-col-val text-cyan" id="accVerdict">RELIABLE (>70%)</span>
+          </div>
+        </div>
+
+        <!-- Expandable / Scrollable 10-Call Historical Audit Ledger -->
+        <div class="acc-table-header">
+          <div>
+            <h4 class="acc-table-title">Recent 10 Audited Prediction Calls</h4>
+            <span class="acc-table-subtitle">Proof of target hit vs missed prices</span>
+          </div>
+          <span class="badge-algo">Ledger Verified</span>
+        </div>
+        <div class="table-wrapper">
+          <table class="data-table audit-ledger-table">
+            <thead>
+              <tr>
+                <th class="th-date">DATE</th>
+                <th class="th-signal">CALL</th>
+                <th class="th-entry">ENTRY</th>
+                <th class="th-target">TARGET</th>
+                <th class="th-actual">ACTUAL</th>
+                <th class="th-result">RESULT</th>
+              </tr>
+            </thead>
+            <tbody id="accAuditTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Historical Pattern Recognition & Precedent Reasoning -->
+      <section class="card pattern-card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Historical Pattern Match & Precedents</h3>
+            <p class="card-subtitle">How similar setups performed in past market history</p>
+          </div>
+          <span class="badge-accuracy" id="patternAccuracy">84% Win-rate</span>
+        </div>
+        <div class="pattern-detail-box">
+          <div class="pattern-title-row">
+            <span class="pattern-icon">🔍</span>
+            <strong id="patternName">Bullish Momentum Expansion</strong>
+          </div>
+          <p class="pattern-precedent-text" id="patternPrecedent">
+            Similar setup occurred 7 times in past 6 months; 6 resulted in a +3.2% rally over the following 3 sessions.
+          </p>
+        </div>
+      </section>
+
+      <!-- Past Performance Matrix & 52-Week Range -->
+      <section class="card past-performance-card">
+        <div class="card-header">
+          <h3 class="card-title">Historical Track Record & Range</h3>
+          <span class="badge-info">Multi-Timeframe Returns</span>
+        </div>
+
+        <!-- 52-Week Range Visual Bar -->
+        <div class="range-container">
+          <div class="range-labels">
+            <span>52W Low: <strong id="w52Low">₹680.00</strong></span>
+            <span>Current: <strong id="currentPriceTag" class="text-cyan">₹948.50</strong></span>
+            <span>52W High: <strong id="w52High">₹1,179.00</strong></span>
+          </div>
+          <div class="range-track">
+            <div class="range-pointer" id="rangePointer" style="left: 54%;"></div>
+          </div>
+        </div>
+
+        <!-- Past Returns Grid -->
+        <div class="returns-grid">
+          <div class="return-box">
+            <span class="return-label">Past 1 Week</span>
+            <span class="return-value text-green" id="ret1W">+2.4%</span>
+          </div>
+          <div class="return-box">
+            <span class="return-label">Past 1 Month</span>
+            <span class="return-value text-green" id="ret1M">+5.8%</span>
+          </div>
+          <div class="return-box">
+            <span class="return-label">Past 1 Year</span>
+            <span class="return-value text-green" id="ret1Y">+38.2%</span>
+          </div>
+        </div>
+
+        <!-- Past 5 Trading Sessions History Table -->
+        <div class="history-table-wrap">
+          <span class="table-title">Recent Daily Trading Sessions Log:</span>
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Open</th>
+                <th>High</th>
+                <th>Low</th>
+                <th>Close</th>
+                <th>Change</th>
+              </tr>
+            </thead>
+            <tbody id="pastSessionsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Interactive Canvas Chart (Past Candles + Future Forecast) -->
+      <section class="card chart-card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Price Action & AI Projection Path</h3>
+            <p class="card-subtitle">Past Candlesticks (Solid) + Future Expected Trajectory (Dotted)</p>
+          </div>
+          <div class="chart-legend">
+            <span class="legend-item"><span class="legend-dot green"></span> EMA 9</span>
+            <span class="legend-item"><span class="legend-dot blue"></span> EMA 21</span>
+            <span class="legend-item"><span class="legend-dot cyan"></span> Future Target</span>
+          </div>
+        </div>
+        <div class="canvas-wrapper">
+          <canvas id="marketChart" width="800" height="340"></canvas>
+        </div>
+      </section>
+
+      <!-- Technical Indicator Levels Matrix -->
+      <section class="card indicators-card">
+        <div class="card-header">
+          <h3 class="card-title">Technical Levels & Signals</h3>
+          <span class="badge-algo">Formula Verified</span>
+        </div>
+        <div class="indicators-grid">
+          <div class="indicator-item">
+            <span class="ind-name">RSI (14)</span>
+            <span class="ind-val" id="indRSI">62.4</span>
+            <span class="ind-status text-green" id="indRSIStatus">Bullish Zone</span>
+          </div>
+          <div class="indicator-item">
+            <span class="ind-name">EMA 9 (Short)</span>
+            <span class="ind-val" id="indEMA9">₹942.20</span>
+            <span class="ind-status text-green">Support</span>
+          </div>
+          <div class="indicator-item">
+            <span class="ind-name">EMA 21 (Medium)</span>
+            <span class="ind-val" id="indEMA21">₹931.50</span>
+            <span class="ind-status text-green">Trend Base</span>
+          </div>
+          <div class="indicator-item">
+            <span class="ind-name">Daily Pivot</span>
+            <span class="ind-val" id="indPivot">₹945.00</span>
+            <span class="ind-status text-cyan">Central Pivot</span>
+          </div>
+          <div class="indicator-item">
+            <span class="ind-name">Resistance (R1)</span>
+            <span class="ind-val" id="indR1">₹962.00</span>
+            <span class="ind-status text-red">Key Barrier</span>
+          </div>
+          <div class="indicator-item">
+            <span class="ind-name">Support (S1)</span>
+            <span class="ind-val" id="indS1">₹930.00</span>
+            <span class="ind-status text-green">Floor</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Footer Disclaimer -->
+      <footer class="app-footer">
+        <p><strong>Disclaimer:</strong> TradeOracle AI forecasts are generated based on mathematical probability models and historical pattern matching. Stock trading involves capital risk. Use this for educational and market research purposes.</p>
+        <p class="build-ver">TradeOracle v2.2 • Market Predictor, Screener & Portfolio Book</p>
+      </footer>
+    </main>
+
+    <!-- VIEW 2: AI SCREENER, FII/DII & SECTOR HEATMAP -->
+    <main class="main-content view-page" id="view-screener">
+      
+      <!-- FII / DII Institutional Net Flow Banner (from Market-Rover & AngelOne SmartAPI) -->
+      <section class="card fii-dii-card">
+        <div class="card-header">
+          <div>
+            <span class="badge-algo">Institutional Activity Today</span>
+            <h3 class="card-title" style="margin-top: 4px;">FII / DII Net Flow & Nifty Options PCR</h3>
+            <p class="card-subtitle">Live institutional positioning shaping Indian market direction</p>
+          </div>
+          <span class="badge-accuracy" id="fiiDiiSentimentBadge">Institutional Buyers 🟢</span>
+        </div>
+        
+        <div class="fii-dii-grid">
+          <div class="fii-stat-box">
+            <span class="fii-label">FII (Foreign) Net Flow</span>
+            <span class="fii-val text-green" id="fiiNetVal">+₹1,428.50 Cr</span>
+            <span class="fii-sub">Net Buying in Cash Market</span>
+          </div>
+          <div class="fii-stat-box">
+            <span class="fii-label">DII (Domestic) Net Flow</span>
+            <span class="fii-val text-green" id="diiNetVal">+₹845.20 Cr</span>
+            <span class="fii-sub">Mutual Funds & DII Support</span>
+          </div>
+          <div class="fii-stat-box">
+            <span class="fii-label">Combined Net Cash Flow</span>
+            <span class="fii-val text-cyan" id="totalNetFlowVal">+₹2,273.70 Cr</span>
+            <span class="fii-sub">Strong Market Tailwinds</span>
+          </div>
+          <div class="fii-stat-box">
+            <span class="fii-label">NIFTY Put-Call Ratio (PCR)</span>
+            <span class="fii-val text-green" id="niftyPcrVal">1.28</span>
+            <span class="fii-sub">Max Pain: 24,150 Strike</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Indian Sector Performance Heatmap (from Market-Rover) -->
+      <section class="card sector-card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Indian Sector Performance Heatmap</h3>
+            <p class="card-subtitle">Real-time sector rotation & momentum across NSE sectors</p>
+          </div>
+          <span class="badge-info">8 Sectors Tracked</span>
+        </div>
+        <div class="sector-grid" id="sectorHeatmapGrid">
+          <!-- Dynamically populated sector heatmap items -->
+        </div>
+      </section>
+
+      <!-- Real-Time AI Stock Screener (from Real-Time-Market-Scanner & sumittttttt) -->
+      <section class="card screener-card">
+        <div class="card-header">
+          <div>
+            <span class="badge-algo">Quantitative Market Filters</span>
+            <h3 class="card-title" style="margin-top: 4px;">Real-Time Indian Stock Screener</h3>
+            <p class="card-subtitle">High-probability setups filtered from 66+ NSE/BSE securities</p>
+          </div>
+          <span class="badge-accuracy" id="screenerCountBadge">66 Stocks Screened</span>
+        </div>
+
+        <!-- Screener Filter Tabs -->
+        <div class="screener-filters">
+          <button class="screener-pill active" data-filter="all">All Stocks</button>
+          <button class="screener-pill" data-filter="breakout">🔥 52W Breakouts</button>
+          <button class="screener-pill" data-filter="volume">⚡ 2x Volume Surge</button>
+          <button class="screener-pill" data-filter="goldencross">📈 Golden Cross</button>
+          <button class="screener-pill" data-filter="oversold">🟢 Oversold Bounce</button>
+          <button class="screener-pill" data-filter="topgainers">🏆 Top Gainers</button>
+        </div>
+
+        <!-- Screener Result Table -->
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>STOCK / ASSET</th>
+                <th>PRICE (LTP)</th>
+                <th>CHANGE %</th>
+                <th>AI SIGNAL</th>
+                <th>TARGET (T1)</th>
+                <th>SETUP / SURGE REASON</th>
+                <th>ACTION</th>
+              </tr>
+            </thead>
+            <tbody id="screenerTableBody">
+              <!-- Dynamically populated rows -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- VIEW 3: MY PORTFOLIO & PROFIT/LOSS TRACKER VIEW -->
+    <main class="main-content view-page" id="view-portfolio">
+      
+      <!-- Portfolio P&L Summary Hero -->
+      <section class="portfolio-hero">
+        <div class="portfolio-hero-top">
+          <div>
+            <span class="pnl-hero-tag">TOTAL NET P&L (PROFIT / LOSS)</span>
+            <div class="total-pnl-val text-green" id="portTotalPnl">+₹31,090.00</div>
+            <div class="total-pnl-pct text-green" id="portTotalPnlPct">+21.70% Overall Returns</div>
+          </div>
+          <button id="openAddTradeBtn" class="btn btn-add-trade">
+            <span>+</span> Record Buy Trade
+          </button>
+        </div>
+
+        <div class="pnl-metrics-grid">
+          <div class="pnl-metric-box">
+            <span class="pnl-box-label">Current Value</span>
+            <span class="pnl-box-val" id="portCurValue">₹1,74,340.00</span>
+          </div>
+          <div class="pnl-metric-box">
+            <span class="pnl-box-label">Invested Capital</span>
+            <span class="pnl-box-val" id="portInvested">₹1,43,250.00</span>
+          </div>
+          <div class="pnl-metric-box">
+            <span class="pnl-box-label">Realized Profit (Sold)</span>
+            <span class="pnl-box-val text-green" id="portRealizedPnl">+₹11,790.00</span>
+          </div>
+          <div class="pnl-metric-box">
+            <span class="pnl-box-label">Win Rate</span>
+            <span class="pnl-box-val text-cyan" id="portWinRate">100% (2/2)</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Indian Regulatory Tax & Brokerage Ledger (from PaperTrade-India) -->
+      <section class="card tax-ledger-card">
+        <div class="card-header">
+          <div>
+            <span class="badge-algo">Indian Regulatory Ledger</span>
+            <h3 class="card-title" style="margin-top: 4px;">STT, Stamp Duty & Net Realized P&L</h3>
+            <p class="card-subtitle">Real-world Indian brokerage, STT (0.1%), GST and exchange charges estimate</p>
+          </div>
+          <span class="badge-info">SEBI Compliant Sim</span>
+        </div>
+        <div class="tax-grid">
+          <div class="tax-stat-box">
+            <span class="tax-label">Securities Transaction Tax (STT)</span>
+            <span class="tax-val" id="taxSttVal">₹317.50</span>
+            <span class="tax-sub">0.1% on delivery value</span>
+          </div>
+          <div class="tax-stat-box">
+            <span class="tax-label">Exchange Turnover & 18% GST</span>
+            <span class="tax-val" id="taxGstVal">₹63.50</span>
+            <span class="tax-sub">Exchange, SEBI & GST fees</span>
+          </div>
+          <div class="tax-stat-box">
+            <span class="tax-label">Net Realized Profit (Post-Tax)</span>
+            <span class="tax-val text-green" id="netRealizedVal">+₹11,710.00</span>
+            <span class="tax-sub">Actual in-hand pocket returns</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Trade Book Tabs (Active Holdings vs Closed Trades) -->
+      <section class="card tradebook-card">
+        <div class="tradebook-subtabs">
+          <button class="trade-subtab active" data-subtab="subtab-holdings">
+            <span>Active Holdings (Bought)</span>
+            <span class="count-badge" id="holdingsCount">2</span>
+          </button>
+          <button class="trade-subtab" data-subtab="subtab-closed">
+            <span>Closed Trades (Sold & Realized)</span>
+            <span class="count-badge" id="closedCount">2</span>
+          </button>
+        </div>
+
+        <!-- TAB 1: ACTIVE HOLDINGS -->
+        <div class="tradebook-content" id="subtab-holdings">
+          <div class="trades-list" id="holdingsList">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <!-- TAB 2: CLOSED TRADES -->
+        <div class="tradebook-content hidden" id="subtab-closed">
+          <div class="trades-list" id="closedList">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+      </section>
+    </main>
+
+  </div>
+
+  <!-- MODAL: ADD NEW BUY TRADE -->
+  <div class="modal-overlay hidden" id="addTradeModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Record New Buy Trade</h3>
+        <button class="modal-close" id="closeAddModalBtn">✕</button>
+      </div>
+      <form id="addTradeForm" class="modal-form">
+        <div class="form-group">
+          <label>Select Stock / Company</label>
+          <select id="modalStockSelect" class="form-control" required>
+            <!-- Populated dynamically via App.populateModalStockSelect() -->
+          </select>
+        </div>
+        <div class="form-group hidden" id="customStockGroup">
+          <label>Custom Stock / Asset Name or Symbol</label>
+          <input type="text" id="modalCustomSymbol" class="form-control" placeholder="e.g. TATAGOLD, ZOMATO, or ANY STOCK">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Buy Price (₹ / $)</label>
+            <input type="number" id="modalBuyPrice" step="0.05" placeholder="840.00" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label>Quantity (Shares)</label>
+            <input type="number" id="modalQty" min="1" placeholder="50" class="form-control" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Buy Date</label>
+          <input type="date" id="modalBuyDate" class="form-control" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Add to Portfolio Holdings</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CLOSE / SELL TRADE -->
+  <div class="modal-overlay hidden" id="sellTradeModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Record Sell Trade (Realize P&L)</h3>
+        <button class="modal-close" id="closeSellModalBtn">✕</button>
+      </div>
+      <form id="sellTradeForm" class="modal-form">
+        <input type="hidden" id="sellTradeId">
+        <div class="sell-summary-box" id="sellStockSummary">
+          <!-- Dynamically populated summary -->
+        </div>
+        <div class="form-group">
+          <label>Selling / Exit Price (₹ / $)</label>
+          <input type="number" id="modalSellPrice" step="0.05" placeholder="950.00" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label>Sell Date</label>
+          <input type="date" id="modalSellDate" class="form-control" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" style="background: linear-gradient(135deg, #10b981, #059669);">Confirm Sell & Calculate Profit</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: SET EXACT LTP / CLOSING PRICE -->
+  <div class="modal-overlay hidden" id="setLtpModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Set Exact Market Price (LTP)</h3>
+        <button class="modal-close" id="closeLtpModalBtn">✕</button>
+      </div>
+      <form id="setLtpForm" class="modal-form">
+        <div class="sell-summary-box" id="ltpStockSummary">
+          <!-- Populated dynamically -->
+        </div>
+        <div class="form-group">
+          <label>Enter Real Market / Closing Price (₹ / $)</label>
+          <input type="number" id="inputLtpPrice" step="0.01" class="form-control" required placeholder="e.g. 12.22">
+        </div>
+        <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.4;">
+          💡 Tip: Setting the LTP updates the official base price and immediately recalculates all AI targets (T1, T2), Stop-loss, and chart trajectory. It stays saved permanently.
+        </p>
+        <button type="submit" class="btn btn-primary btn-block">Update & Save Price</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="engine/predictor.js"></script>
+  <script src="engine/portfolio.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
